@@ -112,6 +112,19 @@ iperf_client_worker_run(void *s) {
     return NULL;
 
   cleanup_and_fail:
+    {
+        /* Diagnostic: upstream exits the worker silently on failure. */
+        int saved_errno = errno;
+        fprintf(stderr,
+                "client worker: stream id=%d socket=%d %s failed: state=%d-%s "
+                "errno=%d (%s) stream_bytes_rx=%llu stream_bytes_tx=%llu\n",
+                sp->id, sp->socket, sp->sender ? "send" : "recv",
+                test->state, state_to_text(test->state),
+                saved_errno, strerror(saved_errno),
+                (unsigned long long) sp->result->bytes_received,
+                (unsigned long long) sp->result->bytes_sent);
+        fflush(stderr);
+    }
     return NULL;
 }
 
@@ -337,6 +350,33 @@ iperf_handle_message_client(struct iperf_test *test)
 
     /*!!! Why is this read() and not Nread()? */
     if ((rval = read(test->ctrl_sck, (char*) &test->state, sizeof(signed char))) <= 0) {
+        int saved_errno = errno;
+        struct iperf_stream *dsp;
+        struct iperf_time dnow, ddiff;
+        double elapsed = -1.0;
+
+        iperf_time_now(&dnow);
+        dsp = SLIST_FIRST(&test->streams);
+        if (dsp != NULL && dsp->result != NULL &&
+            iperf_time_diff(&dnow, &dsp->result->start_time, &ddiff) == 0)
+            elapsed = iperf_time_in_secs(&ddiff);
+        fprintf(stderr,
+                "control socket %d: read returned %d errno=%d (%s) state=%d-%s "
+                "elapsed=%.3f sec bytes_rx=%llu blocks_rx=%llu\n",
+                test->ctrl_sck, rval, saved_errno, strerror(saved_errno),
+                test->state, state_to_text(test->state), elapsed,
+                (unsigned long long) test->bytes_received,
+                (unsigned long long) test->blocks_received);
+        SLIST_FOREACH(dsp, &test->streams, streams) {
+            fprintf(stderr,
+                    "  stream id=%d socket=%d done=%d bytes_rx=%llu bytes_rx_interval=%llu\n",
+                    dsp->id, dsp->socket, dsp->done,
+                    (unsigned long long) dsp->result->bytes_received,
+                    (unsigned long long) dsp->result->bytes_received_this_interval);
+        }
+        fflush(stderr);
+        errno = saved_errno;
+
         if (rval == 0) {
             i_errno = IECTRLCLOSE;
             return -1;

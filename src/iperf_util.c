@@ -58,16 +58,44 @@
 int readentropy(void *out, size_t outsize)
 {
     FILE *frandom;
+#ifdef __OS2__
+    /*
+     * OS/2 has no /dev/urandom of its own.  The RANDOM.SYS / URANDOM.SYS
+     * device drivers provide RANDOM$ and URANDOM$; the POSIX names are
+     * tried first in case the C runtime maps them.
+     */
+    static const char *const rndfiles[] = {
+        "/dev/urandom", "/dev/random", "\\DEV\\URANDOM$", "\\DEV\\RANDOM$"
+    };
+    const char *rndfile = rndfiles[0];
+    size_t ri;
+#else
     static const char rndfile[] = "/dev/urandom";
+#endif
     int is_eof = 0;
 
     if (!outsize) return 0;
 
+#ifdef __OS2__
+    frandom = NULL;
+    for (ri = 0; ri < sizeof(rndfiles) / sizeof(rndfiles[0]); ri++) {
+        rndfile = rndfiles[ri];
+        frandom = fopen(rndfile, "rb");
+        if (frandom != NULL)
+            break;
+    }
+    if (frandom == NULL) {
+        iperf_errexit(NULL, "error - failed to open /dev/urandom, /dev/random, "
+                      "\\DEV\\URANDOM$ or \\DEV\\RANDOM$ (is RANDOM.SYS loaded?): %s\n",
+                      strerror(errno));
+    }
+#else
     frandom = fopen(rndfile, "rb");
     if (frandom == NULL) {
         iperf_errexit(NULL, "error - failed to open %s: %s\n",
                       rndfile, strerror(errno));
     }
+#endif
     setbuf(frandom, NULL);
     if (fread(out, 1, outsize, frandom) != outsize) {
         is_eof = feof(frandom);

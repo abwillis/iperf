@@ -234,6 +234,7 @@ create_socket(int domain, int type, int proto, const char *local, const char *bi
 	    lcladdr->sin_addr.s_addr = INADDR_ANY;
 	    addrlen = sizeof(struct sockaddr_in);
 	}
+#ifndef __OS2__
 	/* IPv6 */
 	else if (server_res->ai_family == AF_INET6) {
 	    struct sockaddr_in6 *lcladdr = (struct sockaddr_in6 *) &lcl;
@@ -242,6 +243,7 @@ create_socket(int domain, int type, int proto, const char *local, const char *bi
 	    lcladdr->sin6_addr = in6addr_any;
 	    addrlen = sizeof(struct sockaddr_in6);
 	}
+#endif /* !__OS2__ */
 	/* Unknown protocol */
 	else {
 	    close(s);
@@ -311,7 +313,11 @@ netannounce(int domain, int proto, const char *local, const char *bind_dev, int 
      * result structure is set to AF_INET6.
      */
     if (domain == AF_UNSPEC && !local) {
+#ifdef __OS2__
+    hints.ai_family = AF_INET;
+#else
 	hints.ai_family = AF_INET6;
+#endif
     }
     else {
 	hints.ai_family = domain;
@@ -358,7 +364,7 @@ netannounce(int domain, int proto, const char *local, const char *bind_dev, int 
      * OpenBSD explicitly omits support for IPv4-mapped addresses,
      * even though it implements IPV6_V6ONLY.
      */
-#if defined(IPV6_V6ONLY) && !defined(__OpenBSD__)
+#if defined(IPV6_V6ONLY) && !defined(__OpenBSD__) && !defined(__OS2__)
     if (res->ai_family == AF_INET6 && (domain == AF_UNSPEC || domain == AF_INET6)) {
 	if (domain == AF_UNSPEC)
 	    opt = 0;
@@ -886,3 +892,203 @@ iperf_sync_close_socket(int sock)
     close(sock);
 }
 
+#ifdef __OS2__
+/*
+ * IPv4-only getaddrinfo()/freeaddrinfo()/gai_strerror() for OS/2.
+ * See os2_addrinfo.h.  gethostbyname() returns static storage, so the
+ * lookup and copy are serialized with a mutex.
+ */
+#include <stdlib.h>
+#include <pthread.h>
+
+static pthread_mutex_t os2_resolver_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static struct addrinfo *
+os2_ai_alloc(const struct addrinfo *hints, struct in_addr addr, unsigned short port_n)
+{
+    struct addrinfo *ai;
+    struct sockaddr_in *sin;
+
+    ai = (struct addrinfo *) calloc(1, sizeof(*ai) + sizeof(*sin));
+    if (ai == NULL)
+        return NULL;
+    sin = (struct sockaddr_in *) (ai + 1);
+    sin->sin_family = AF_INET;
+    sin->sin_port = port_n;
+    sin->sin_addr = addr;
+
+    ai->ai_flags = hints ? hints->ai_flags : 0;
+    ai->ai_family = AF_INET;
+    ai->ai_socktype = hints ? hints->ai_socktype : 0;
+    ai->ai_protocol = hints ? hints->ai_protocol : 0;
+    ai->ai_addrlen = sizeof(*sin);
+    ai->ai_addr = (struct sockaddr *) sin;
+    ai->ai_canonname = NULL;
+    ai->ai_next = NULL;
+    return ai;
+}
+
+static int
+os2_resolve_service(const char *service, const struct addrinfo *hints, unsigned short *port_n)
+{
+    char *end;
+    long v;
+    struct servent *se;
+    const char *proto = NULL;
+
+    *port_n = 0;
+    if (service == NULL || *service == '\0')
+        return 0;
+
+    v = strtol(service, &end, 10);
+    if (*end == '\0') {
+        if (v < 0 || v > 65535)
+            return EAI_SERVICE;
+        *port_n = htons((unsigned short) v);
+        return 0;
+    }
+    if (hints && (hints->ai_flags & AI_NUMERICSERV))
+        return EAI_NONAME;
+
+    if (hints && hints->ai_socktype == SOCK_DGRAM)
+        proto = "udp";
+    else if (hints && hints->ai_socktype == SOCK_STREAM)
+        proto = "tcp";
+
+    pthread_mutex_lock(&os2_resolver_lock);
+    se = getservbyname((char *) service, (char *) proto);
+    if (se != NULL)
+        *port_n = (unsigned short) se->s_port;   /* already network order */
+    pthread_mutex_unlock(&os2_resolver_lock);
+
+    return se ? 0 : EAI_SERVICE;
+}
+
+int
+getaddrinfo(const char *node, const char *service,
+            const struct addrinfo *hints, struct addrinfo **res)
+{
+    struct addrinfo *head = NULL, *tail = NULL, *ai;
+    struct in_addr addr;
+    struct hostent *he;
+    unsigned short port_n;
+    int flags, rc, i;
+
+    if (res == NULL)
+        return EAI_FAIL;
+    *res = NULL;
+
+    if (node == NULL && service == NULL)
+        return EAI_NONAME;
+
+    flags = hints ? hints->ai_flags : 0;
+    if (flags & ~(AI_PASSIVE | AI_CANONNAME | AI_NUMERICHOST | AI_NUMERICSERV))
+        return EAI_BADFLAGS;
+    if (hints && hints->ai_family != AF_UNSPEC && hints->ai_family != AF_INET)
+        return EAI_FAMILY;
+    if (hints && hints->ai_socktype != 0 &&
+        hints->ai_socktype != SOCK_STREAM && hints->ai_socktype != SOCK_DGRAM)
+        return EAI_SOCKTYPE;
+
+    if ((rc = os2_resolve_service(service, hints, &port_n)) != 0)
+        return rc;
+
+    /* No host: wildcard for passive, loopback otherwise */
+    if (node == NULL) {
+        addr.s_addr = htonl((flags & AI_PASSIVE) ? INADDR_ANY : INADDR_LOOPBACK);
+        if ((*res = os2_ai_alloc(hints, addr, port_n)) == NULL)
+            return EAI_MEMORY;
+        return 0;
+    }
+
+    /* Numeric dotted-quad */
+    if (inet_pton(AF_INET, node, &addr) == 1) {
+        if ((ai = os2_ai_alloc(hints, addr, port_n)) == NULL)
+            return EAI_MEMORY;
+        if (flags & AI_CANONNAME) {
+            ai->ai_canonname = strdup(node);
+            if (ai->ai_canonname == NULL) {
+                free(ai);
+                return EAI_MEMORY;
+            }
+        }
+        *res = ai;
+        return 0;
+    }
+    if (flags & AI_NUMERICHOST)
+        return EAI_NONAME;
+
+    /* Name lookup */
+    pthread_mutex_lock(&os2_resolver_lock);
+    he = gethostbyname((char *) node);
+    if (he == NULL) {
+        rc = (h_errno == TRY_AGAIN) ? EAI_AGAIN :
+             (h_errno == HOST_NOT_FOUND || h_errno == NO_DATA) ? EAI_NONAME :
+             EAI_FAIL;
+        pthread_mutex_unlock(&os2_resolver_lock);
+        return rc;
+    }
+    if (he->h_addrtype != AF_INET || he->h_length != (int) sizeof(struct in_addr)) {
+        pthread_mutex_unlock(&os2_resolver_lock);
+        return EAI_FAMILY;
+    }
+    for (i = 0; he->h_addr_list[i] != NULL; i++) {
+        memcpy(&addr, he->h_addr_list[i], sizeof(addr));
+        if ((ai = os2_ai_alloc(hints, addr, port_n)) == NULL) {
+            pthread_mutex_unlock(&os2_resolver_lock);
+            freeaddrinfo(head);
+            return EAI_MEMORY;
+        }
+        if (head == NULL) {
+            head = ai;
+            if ((flags & AI_CANONNAME) && he->h_name != NULL) {
+                ai->ai_canonname = strdup(he->h_name);
+                if (ai->ai_canonname == NULL) {
+                    pthread_mutex_unlock(&os2_resolver_lock);
+                    freeaddrinfo(head);
+                    return EAI_MEMORY;
+                }
+            }
+        } else {
+            tail->ai_next = ai;
+        }
+        tail = ai;
+    }
+    pthread_mutex_unlock(&os2_resolver_lock);
+
+    if (head == NULL)
+        return EAI_NONAME;
+    *res = head;
+    return 0;
+}
+
+void
+freeaddrinfo(struct addrinfo *ai)
+{
+    struct addrinfo *next;
+
+    while (ai != NULL) {
+        next = ai->ai_next;
+        free(ai->ai_canonname);
+        free(ai);               /* ai_addr is in the same allocation */
+        ai = next;
+    }
+}
+
+const char *
+gai_strerror(int ecode)
+{
+    switch (ecode) {
+    case 0:            return "Success";
+    case EAI_AGAIN:    return "Temporary failure in name resolution";
+    case EAI_BADFLAGS: return "Invalid value for ai_flags";
+    case EAI_FAIL:     return "Non-recoverable failure in name resolution";
+    case EAI_FAMILY:   return "Address family not supported";
+    case EAI_MEMORY:   return "Memory allocation failure";
+    case EAI_NONAME:   return "Name or service not known";
+    case EAI_SERVICE:  return "Service not supported for socket type";
+    case EAI_SOCKTYPE: return "Socket type not supported";
+    default:           return "Unknown getaddrinfo error";
+    }
+}
+#endif /* __OS2__ */

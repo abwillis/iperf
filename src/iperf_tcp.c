@@ -209,7 +209,11 @@ iperf_tcp_listen(struct iperf_test *test)
 	 * More details in the comments in netannounce().
 	 */
 	if (test->settings->domain == AF_UNSPEC && !test->bind_address) {
+#ifdef __OS2__
+        hints.ai_family = AF_INET;
+#else
 	    hints.ai_family = AF_INET6;
+#endif
 	}
 	else {
 	    hints.ai_family = test->settings->domain;
@@ -295,7 +299,7 @@ iperf_tcp_listen(struct iperf_test *test)
 	 * connections as well.  See documentation in netannounce() for
 	 * more details.
 	 */
-#if defined(IPV6_V6ONLY) && !defined(__OpenBSD__)
+#if defined(IPV6_V6ONLY) && !defined(__OpenBSD__) && !defined(__OS2__)
 	if (res->ai_family == AF_INET6 && (test->settings->domain == AF_UNSPEC || test->settings->domain == AF_INET)) {
 	    if (test->settings->domain == AF_UNSPEC)
 		opt = 0;

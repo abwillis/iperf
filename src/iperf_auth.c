@@ -33,6 +33,17 @@
 /* FreeBSD needs _WITH_GETLINE to enable the getline() declaration */
 #define _WITH_GETLINE
 #include <stdio.h>
+
+#if defined(__OS2__) && defined(HAVE_GETLINE)
+/*
+ * OS/2: configure finds getline() in the C library (HAVE_GETLINE), but
+ * <stdio.h> does not declare it under the feature macros in effect, so the
+ * call in iperf_getpass() was implicitly declared as returning int.
+ * Declare the POSIX prototype explicitly; an identical redeclaration is
+ * harmless if a future runtime header also provides it.
+ */
+ssize_t getline(char ** __restrict, size_t * __restrict, FILE * __restrict);
+#endif
 #include <termios.h>
 #include <inttypes.h>
 #include <stdint.h>

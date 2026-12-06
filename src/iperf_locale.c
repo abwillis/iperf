@@ -199,7 +199,9 @@ const char usage_longstr[] = "Usage: iperf3 [-s|-c host] [options]\n"
                            "  -M, --set-mss   #         set TCP/SCTP maximum segment size (MTU - 40 bytes)\n"
                            "  -N, --no-delay            set TCP/SCTP no delay, disabling Nagle's Algorithm\n"
                            "  -4, --version4            only use IPv4\n"
+#ifndef __OS2__
                            "  -6, --version6            only use IPv6\n"
+#endif
                            "  -S, --tos N               set the IP type of service, 0-255.\n"
                            "                            The usual prefixes for octal and hex can be used,\n"
                            "                            i.e. 52, 064 and 0x34 all specify the same value.\n"

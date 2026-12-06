@@ -51,7 +51,9 @@
 #include <sys/resource.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#ifndef __OS2__
 #include <sched.h>
+#endif
 #include <setjmp.h>
 #include <math.h>
 
@@ -948,6 +950,7 @@ iperf_on_test_start(struct iperf_test *test)
 **
 ** Returns 1 if the v6 address is v4-mapped, 0 otherwise.
 */
+#ifndef __OS2__
 static int
 mapped_v4_to_regular_v4(char *str)
 {
@@ -962,17 +965,24 @@ mapped_v4_to_regular_v4(char *str)
     }
     return 0;
 }
+#endif /* !__OS2__ */
 
 void
 iperf_on_connect(struct iperf_test *test)
 {
     const char* rfc1123_fmt = "%a, %d %b %Y %H:%M:%S %Z";
     char now_str[100];
+#ifdef __OS2__
+    char ipr[INET_ADDRSTRLEN];
+#else
     char ipr[INET6_ADDRSTRLEN];
+#endif
     int port;
     struct sockaddr_storage sa;
     struct sockaddr_in *sa_inP;
+#ifndef __OS2__
     struct sockaddr_in6 *sa_in6P;
+#endif
     socklen_t len;
     struct iperf_time now;
     time_t now_secs;
@@ -999,6 +1009,12 @@ iperf_on_connect(struct iperf_test *test)
     } else {
         len = sizeof(sa);
         getpeername(test->ctrl_sck, (struct sockaddr *) &sa, &len);
+#ifdef __OS2__
+        /* OS/2 build is IPv4-only */
+        sa_inP = (struct sockaddr_in *) &sa;
+        inet_ntop(AF_INET, &sa_inP->sin_addr, ipr, sizeof(ipr));
+        port = ntohs(sa_inP->sin_port);
+#else
         if (getsockdomain(test->ctrl_sck) == AF_INET) {
 	    sa_inP = (struct sockaddr_in *) &sa;
             inet_ntop(AF_INET, &sa_inP->sin_addr, ipr, sizeof(ipr));
@@ -1011,6 +1027,7 @@ iperf_on_connect(struct iperf_test *test)
 	if (mapped_v4_to_regular_v4(ipr)) {
 	    iperf_set_mapped_v4(test, 1);
 	}
+#endif /* __OS2__ */
 	if (test->json_output)
 	    cJSON_AddItemToObject(test->json_start, "accepted_connection", iperf_json_printf("host: %s  port: %d", ipr, (int64_t) port));
 	else
@@ -1062,12 +1079,15 @@ iperf_on_test_finish(struct iperf_test *test)
  */
 int
 iperf_parse_hostname(struct iperf_test *test, char *spec, char **p, char **p1) {
+#ifndef __OS2__
     struct in6_addr ipv6_addr;
+#endif
 
     // Format is <addr>[%<device>]
     if ((*p = strtok(spec, "%")) != NULL &&
         (*p1 = strtok(NULL, "%")) != NULL) {
 
+#ifndef __OS2__
         /*
          * If an IPv6 literal for a link-local address, then
          * tell the caller to leave the "%" in the hostname.
@@ -1083,7 +1103,9 @@ iperf_parse_hostname(struct iperf_test *test, char *spec, char **p, char **p1) {
          * Other kind of address or FQDN. The interface name after
          * "%" is a shorthand for --bind-dev.
          */
-        else {
+        else
+#endif /* !__OS2__ */
+        {
             if (test->debug) {
                 iperf_printf(test, "p %s p1 %s\n", *p, *p1);
             }
@@ -1136,7 +1158,9 @@ iperf_parse_arguments(struct iperf_test *test, int argc, char **argv)
         {"set-mss", required_argument, NULL, 'M'},
         {"no-delay", no_argument, NULL, 'N'},
         {"version4", no_argument, NULL, '4'},
+#ifndef __OS2__
         {"version6", no_argument, NULL, '6'},
+#endif
         {"tos", required_argument, NULL, 'S'},
         {"dscp", required_argument, NULL, OPT_DSCP},
 	{"extra-data", required_argument, NULL, OPT_EXTRA_DATA},
@@ -1221,7 +1245,11 @@ iperf_parse_arguments(struct iperf_test *test, int argc, char **argv)
     FILE *ptr_file;
 #endif /* HAVE_SSL */
 
+#ifdef __OS2__
+    while ((flag = getopt_long(argc, argv, "p:f:i:D1VJvsc:ub:t:n:k:l:P:Rw:B:M:N4S:L:ZO:F:A:T:C:dI:mhX:", longopts, NULL)) != -1) {
+#else
     while ((flag = getopt_long(argc, argv, "p:f:i:D1VJvsc:ub:t:n:k:l:P:Rw:B:M:N46S:L:ZO:F:A:T:C:dI:mhX:", longopts, NULL)) != -1) {
+#endif
         switch (flag) {
             case 'p':
 		portno = atoi(optarg);
@@ -1508,9 +1536,11 @@ iperf_parse_arguments(struct iperf_test *test, int argc, char **argv)
             case '4':
                 test->settings->domain = AF_INET;
                 break;
+#ifndef __OS2__
             case '6':
                 test->settings->domain = AF_INET6;
                 break;
+#endif
             case 'S':
                 test->settings->tos = strtol(optarg, &endptr, 0);
 		if (endptr == optarg ||
@@ -2071,6 +2101,9 @@ int
 iperf_set_send_state(struct iperf_test *test, signed char state)
 {
     if (test->ctrl_sck >= 0) {
+        fprintf(stderr, "control socket %d: sending state %d-%s\n",
+                test->ctrl_sck, state, state_to_text(state));
+        fflush(stderr);
         iperf_set_test_state(test, state);
         if (Nwrite(test->ctrl_sck, (char*) &state, sizeof(state), Ptcp) < 0) {
 	    i_errno = IESENDMESSAGE;
@@ -3328,9 +3361,20 @@ add_to_interval_list(struct iperf_stream_result * rp, struct iperf_interval_resu
 void
 connect_msg(struct iperf_stream *sp)
 {
+#ifdef __OS2__
+    char ipl[INET_ADDRSTRLEN], ipr[INET_ADDRSTRLEN];
+#else
     char ipl[INET6_ADDRSTRLEN], ipr[INET6_ADDRSTRLEN];
+#endif
     int lport, rport;
 
+#ifdef __OS2__
+    /* OS/2 build is IPv4-only */
+    inet_ntop(AF_INET, (void *) &((struct sockaddr_in *) &sp->local_addr)->sin_addr, ipl, sizeof(ipl));
+    inet_ntop(AF_INET, (void *) &((struct sockaddr_in *) &sp->remote_addr)->sin_addr, ipr, sizeof(ipr));
+    lport = ntohs(((struct sockaddr_in *) &sp->local_addr)->sin_port);
+    rport = ntohs(((struct sockaddr_in *) &sp->remote_addr)->sin_port);
+#else
     if (getsockdomain(sp->socket) == AF_INET) {
         inet_ntop(AF_INET, (void *) &((struct sockaddr_in *) &sp->local_addr)->sin_addr, ipl, sizeof(ipl));
 	mapped_v4_to_regular_v4(ipl);
@@ -3346,6 +3390,7 @@ connect_msg(struct iperf_stream *sp)
         lport = ntohs(((struct sockaddr_in6 *) &sp->local_addr)->sin6_port);
         rport = ntohs(((struct sockaddr_in6 *) &sp->remote_addr)->sin6_port);
     }
+#endif /* __OS2__ */
 
     if (sp->test->json_output)
         cJSON_AddItemToArray(sp->test->json_connected, iperf_json_printf("socket: %d  local_host: %s  local_port: %d  remote_host: %s  remote_port: %d", (int64_t) sp->socket, ipl, (int64_t) lport, ipr, (int64_t) rport));
@@ -3471,7 +3516,11 @@ iperf_defaults(struct iperf_test *testp)
     testp->stats_interval = testp->reporter_interval = 1;
     testp->num_streams = 1;
 
+#ifdef __OS2__
+    testp->settings->domain = AF_INET;      /* OS/2 build is IPv4-only */
+#else
     testp->settings->domain = AF_UNSPEC;
+#endif
     testp->settings->unit_format = 'a';
     testp->settings->socket_bufsize = 0;    /* use autotuning */
     testp->settings->blksize = DEFAULT_TCP_BLKSIZE;
@@ -4963,7 +5012,12 @@ iperf_free_stream(struct iperf_stream *sp)
     struct iperf_interval_results *irp, *nirp;
 
     /* XXX: need to free interval list too! */
+#ifdef __OS2__
+    free(sp->buffer);
+    sp->buffer = NULL;
+#else
     munmap(sp->buffer, sp->test->settings->blksize);
+#endif
     if (sp->buffer_fd >= 0) {
         close(sp->buffer_fd);
         sp->buffer_fd = -1;
@@ -4978,6 +5032,26 @@ iperf_free_stream(struct iperf_stream *sp)
     if (sp->send_timer != NULL)
 	tmr_cancel(sp->send_timer);
     free(sp);
+}
+
+/*
+ * Diagnostic: report the exact call that failed while creating a stream.
+ * Prints unconditionally to stderr and preserves errno for the caller.
+ */
+static void
+iperf_stream_diag(const char *call, const char *path, long arg)
+{
+    int saved_errno = errno;
+
+#ifdef __OS2__
+    fprintf(stderr, "iperf_new_stream[OS/2]: %s failed: path=\"%s\" arg=%ld errno=%d (%s)\n",
+            call, path ? path : "(none)", arg, saved_errno, strerror(saved_errno));
+#else
+    fprintf(stderr, "iperf_new_stream: %s failed: path=\"%s\" arg=%ld errno=%d (%s)\n",
+            call, path ? path : "(none)", arg, saved_errno, strerror(saved_errno));
+#endif
+    fflush(stderr);
+    errno = saved_errno;
 }
 
 /**************************************************************************/
@@ -5010,8 +5084,15 @@ iperf_new_stream(struct iperf_test *test, int s, int sender)
         snprintf(template, sizeof(template) / sizeof(char), "%s/iperf3.XXXXXX", tempdir);
     }
 
+#ifndef __OS2__
+    if (test->debug)
+        fprintf(stderr, "iperf_new_stream: temp template=\"%s\" blksize=%d sender=%d\n",
+                template, test->settings->blksize, sender);
+#endif
+
     sp = (struct iperf_stream *) malloc(sizeof(struct iperf_stream));
     if (!sp) {
+        iperf_stream_diag("malloc(iperf_stream)", NULL, (long) sizeof(struct iperf_stream));
         i_errno = IECREATESTREAM;
         goto err_exit;
     }
@@ -5023,6 +5104,7 @@ iperf_new_stream(struct iperf_test *test, int s, int sender)
     sp->settings = test->settings;
     sp->result = (struct iperf_stream_result *) malloc(sizeof(struct iperf_stream_result));
     if (!sp->result) {
+        iperf_stream_diag("malloc(iperf_stream_result)", NULL, (long) sizeof(struct iperf_stream_result));
         i_errno = IECREATESTREAM;
         goto err_exit_free_sp;
     }
@@ -5030,16 +5112,6 @@ iperf_new_stream(struct iperf_test *test, int s, int sender)
     memset(sp->result, 0, sizeof(struct iperf_stream_result));
     TAILQ_INIT(&sp->result->interval_results);
 
-    /* Create and randomize the buffer */
-    sp->buffer_fd = mkstemp(template);
-    if (sp->buffer_fd == -1) {
-        i_errno = IECREATESTREAM;
-        goto err_exit_free_result;
-    }
-    if (unlink(template) < 0) {
-        i_errno = IECREATESTREAM;
-        goto err_exit_close_buffer;
-    }
     size = test->settings->blksize;
     if (test->protocol->id == Pudp && test->settings->gso && (size < test->settings->gso_bf_size))
         size = test->settings->gso_bf_size;
@@ -5047,15 +5119,49 @@ iperf_new_stream(struct iperf_test *test, int s, int sender)
         size = test->settings->gro_bf_size;
     if (sp->test->debug)
         printf("Buffer %d bytes\n", size);
+
+#ifdef __OS2__
+    /*
+     * OS/2: the Unix idiom of mkstemp() + unlink() of the still-open file
+     * fails with EACCES because OS/2 cannot delete an open file.  The file
+     * backing exists only for sendfile() zero-copy, which is not available
+     * on OS/2 (HAVE_SENDFILE undefined), so use an ordinary heap buffer and
+     * no temporary file at all.
+     */
+    (void) template;
+    sp->buffer_fd = -1;
+    sp->buffer = (char *) malloc(size);
+    if (sp->buffer == NULL) {
+        iperf_stream_diag("malloc(stream buffer)", NULL, (long) size);
+        i_errno = IECREATESTREAM;
+        goto err_exit_free_result;
+    }
+    memset(sp->buffer, 0, size);
+#else
+    /* Create and randomize the buffer */
+    sp->buffer_fd = mkstemp(template);
+    if (sp->buffer_fd == -1) {
+        iperf_stream_diag("mkstemp", template, -1L);
+        i_errno = IECREATESTREAM;
+        goto err_exit_free_result;
+    }
+    if (unlink(template) < 0) {
+        iperf_stream_diag("unlink", template, (long) sp->buffer_fd);
+        i_errno = IECREATESTREAM;
+        goto err_exit_close_buffer;
+    }
     if (ftruncate(sp->buffer_fd, size) < 0) {
+        iperf_stream_diag("ftruncate", template, (long) test->settings->blksize);
         i_errno = IECREATESTREAM;
         goto err_exit_close_buffer;
     }
     sp->buffer = (char *) mmap(NULL, size, PROT_READ|PROT_WRITE, MAP_SHARED, sp->buffer_fd, 0);
     if (sp->buffer == MAP_FAILED) {
+        iperf_stream_diag("mmap(MAP_SHARED)", template, (long) test->settings->blksize);
         i_errno = IECREATESTREAM;
         goto err_exit_close_buffer;
     }
+#endif /* __OS2__ */
     sp->pending_size = 0;
 
     /* Set socket */
@@ -5096,9 +5202,13 @@ err_exit_close_diskfile:
         close(sp->diskfile_fd);
     }
 err_exit_munmap_buffer:
+#ifdef __OS2__
+    free(sp->buffer);
+#else
     munmap(sp->buffer, sp->test->settings->blksize);
 err_exit_close_buffer:
     close(sp->buffer_fd);
+#endif
 err_exit_free_result:
     free(sp->result);
 err_exit_free_sp:
@@ -5364,6 +5474,8 @@ iperf_got_sigend(struct iperf_test *test, int sig)
     }
 
     if (test->ctrl_sck >= 0) {
+    fprintf(stderr, "control socket %d: signal %d, sending TERMINATE\n", test->ctrl_sck, sig);
+    fflush(stderr);
 	iperf_set_test_state(test, (test->role == 'c') ? CLIENT_TERMINATE : SERVER_TERMINATE);
 	(void) Nwrite(test->ctrl_sck, (char*) &test->state, sizeof(signed char), Ptcp);
     }

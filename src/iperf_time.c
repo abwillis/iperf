@@ -31,7 +31,52 @@
 #include "iperf_config.h"
 #include "iperf_time.h"
 
-#ifdef HAVE_CLOCK_GETTIME
+#if defined(__OS2__)
+/*
+ * OS/2: on this system both clock_gettime(CLOCK_MONOTONIC) and
+ * DosTmrQueryTime() are unreliable.  Over a 30 s stopwatch interval they
+ * reported 0.033 s and 0.038 s, while QSV_MS_COUNT reported 30.519 s and
+ * time() reported 30 s.  During iperf3 tests the high-resolution sources ran
+ * roughly 20x slow (client 2.00 s vs. server 39.36 s).
+ *
+ * Use QSV_MS_COUNT: the kernel's millisecond uptime counter, driven by the
+ * system timer tick.  Resolution is one timer tick (typically ~31-32 ms),
+ * which is adequate for iperf3's interval reporting and test timers.
+ *
+ * The counter is 32 bits and wraps after ~49.7 days of uptime; a test that
+ * spans the wrap would see one bad interval.  This is accepted rather than
+ * adding cross-thread wrap tracking.
+ */
+#define INCL_DOSMISC
+#define INCL_DOSERRORS
+#include <os2.h>
+#include <sys/time.h>
+
+int
+iperf_time_now(struct iperf_time *now)
+{
+    ULONG ms;
+    if (DosQuerySysInfo(QSV_MS_COUNT, QSV_MS_COUNT, &ms, sizeof(ms)) != NO_ERROR)
+        return -1;
+
+    now->secs = (uint32_t) (ms / 1000UL);
+    now->usecs = (uint32_t) ((ms % 1000UL) * 1000UL);
+    return 0;
+}
+
+int
+iperf_time_now_wallclock(struct iperf_time *now)
+{
+    struct timeval tv;
+    int result;
+    // Returns the non monotonic local wallclock time.
+    result = gettimeofday(&tv, NULL);
+    now->secs = (uint32_t) tv.tv_sec;
+    now->usecs = (uint32_t) tv.tv_usec;
+    return result;
+}
+
+#elif defined(HAVE_CLOCK_GETTIME)
 
 #include <time.h>
 

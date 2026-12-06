@@ -43,7 +43,9 @@
 #include <stdint.h>
 #include <sys/time.h>
 #include <sys/resource.h>
+#ifndef __OS2__
 #include <sched.h>
+#endif
 #include <setjmp.h>
 #include <signal.h>
 

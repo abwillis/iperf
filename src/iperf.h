@@ -29,6 +29,10 @@
 
 #include "iperf_config.h"
 
+#ifdef __OS2__
+#include "os2_addrinfo.h"
+#endif
+
 #include <sys/time.h>
 #include <sys/types.h>
 #include <stdint.h>
