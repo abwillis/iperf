@@ -1,12 +1,12 @@
-#! /usr/bin/env sh
+#! /@unixroot/usr/bin/env sh
 ## DO NOT EDIT - This file generated from ./build-aux/ltmain.in
 ##               by inline-source v2019-02-19.15
 
-# libtool (GNU libtool) 2.6.2
+# libtool (GNU libtool) 2.5.4
 # Provide generalized library-building support services.
 # Written by Gordon Matzigkeit <gord@gnu.ai.mit.edu>, 1996
 
-# Copyright (C) 1996-2019, 2021-2026 Free Software Foundation, Inc.
+# Copyright (C) 1996-2019, 2021-2024 Free Software Foundation, Inc.
 # This is free software; see the source for copying conditions.  There is NO
 # warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
@@ -26,13 +26,13 @@
 # General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 
 PROGRAM=libtool
 PACKAGE=libtool
-VERSION=2.6.2
-package_revision=2.6.2
+VERSION=2.5.4
+package_revision=2.5.4
 
 
 ## ------ ##
@@ -146,8 +146,8 @@ IFS="$sp	$nl"
 # There are apparently some systems that use ';' as a PATH separator!
 if test "${PATH_SEPARATOR+set}" != set; then
   PATH_SEPARATOR=:
-  (PATH='/bin;/bin'; FPATH=$PATH; sh -c :) >/dev/null 2>&1 && {
-    (PATH='/bin:/bin'; FPATH=$PATH; sh -c :) >/dev/null 2>&1 ||
+  (PATH='/bin;/bin;/@unixroot/usr/bin'; FPATH=$PATH; sh -c :) >/dev/null 2>&1 && {
+    (PATH='/bin:/bin:/@unixroot/usr/bin'; FPATH=$PATH; sh -c :) >/dev/null 2>&1 ||
       PATH_SEPARATOR=';'
   }
 fi
@@ -200,6 +200,7 @@ func_executable_p ()
 # $_G_path_prog_max characters.
 func_path_progs ()
 {
+    func_path_progs_result=
     _G_progs_list=$1
     _G_check_func=$2
     _G_PATH=${3-"$PATH"}
@@ -226,7 +227,7 @@ func_path_progs ()
     done
     IFS=$_G_save_IFS
     test -z "$func_path_progs_result" && {
-      echo "no acceptable sed could be found in \$PATH" >&2
+      echo "no acceptable \'$1\' could be found in \$PATH" >&2
       exit 1
     }
 }
@@ -273,7 +274,7 @@ test -z "$SED" && {
     rm -f conftest.in conftest.tmp conftest.nl conftest.out
   }
 
-  func_path_progs "sed gsed" func_check_prog_sed "$PATH:/usr/xpg4/bin"
+  func_path_progs "sed gsed" func_check_prog_sed "$PATH${PATH_SEPARATOR-:}/usr/xpg4/bin"
   rm -f conftest.sed
   SED=$func_path_progs_result
 }
@@ -309,7 +310,7 @@ test -z "$GREP" && {
     rm -f conftest.in conftest.tmp conftest.nl conftest.out
   }
 
-  func_path_progs "grep ggrep" func_check_prog_grep "$PATH:/usr/xpg4/bin"
+  func_path_progs "grep ggrep" func_check_prog_grep "$PATH${PATH_SEPARATOR-:}/usr/xpg4/bin"
   GREP=$func_path_progs_result
 }
 
@@ -332,7 +333,7 @@ test -z "$GREP" && {
 : ${MKDIR="mkdir"}
 : ${MV="mv -f"}
 : ${RM="rm -f"}
-: ${SHELL="${CONFIG_SHELL-/bin/sh}"}
+: ${SHELL="${CONFIG_SHELL-${UNIXROOT:+/@unixroot/usr}/bin/sh}"}
 
 
 ## -------------------- ##
@@ -1517,7 +1518,7 @@ func_lt_ver ()
 {
     $debug_cmd
 
-    test "x$1" = x`func_sort_ver "$1" "$2" | $SED 1q`
+    test "x$1" = "x`func_sort_ver "$1" "$2" | $SED 1q`"
 }
 
 
@@ -2215,7 +2216,7 @@ func_version ()
 # End:
 
 # Set a version string.
-scriptversion='(GNU libtool) 2.6.2'
+scriptversion='(GNU libtool) 2.5.4'
 
 # func_version
 # ------------
@@ -2299,22 +2300,6 @@ func_help ()
     func_usage_message
     $ECHO "$long_help_message
 
-If a TAG is supplied, it must use one of the tag names below:
-
-    Tag Name        Language Name
-       CC              C
-       CXX             C++
-       OBJC            Objective-C
-       OBJCXX          Objective-C++
-       GCJ             Java
-       F77             Fortran 77
-       FC              Fortran
-       GO              Go
-       RC              Windows Resource
-
-If you do not see a tag name associated with your programming language, then
-you are using a compiler that $progname does not support.
-
 MODE must be one of the following:
 
        clean           remove files from the build directory
@@ -2342,7 +2327,7 @@ include the following information:
        autoconf:       `($AUTOCONF --version) 2>/dev/null |$SED 1q`
 
 Report bugs to <bug-libtool@gnu.org>.
-GNU libtool home page: <https://www.gnu.org/software/libtool/>.
+GNU libtool home page: <https://www.gnu.org/s/libtool/>.
 General help using GNU software: <https://www.gnu.org/gethelp/>."
     exit 0
 }
@@ -2737,9 +2722,9 @@ libtool_validate_options ()
     test : = "$debug_cmd" || func_append preserve_args " --debug"
 
     case $host_os in
-      # Solaris2 added to fix https://debbugs.gnu.org/cgi/bugreport.cgi?bug=16452
-      # see also: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=59788
-      cygwin* | mingw* | windows* | pw32* | cegcc* | solaris2* | os2* | *linux*)
+      # Solaris2 added to fix http://debbugs.gnu.org/cgi/bugreport.cgi?bug=16452
+      # see also: http://gcc.gnu.org/bugzilla/show_bug.cgi?id=59788
+      cygwin* | mingw* | windows* | pw32* | cegcc* | solaris2* | os2*)
         # don't eliminate duplications in $postdeps and $predeps
         opt_duplicate_compiler_generated_deps=:
         ;;
@@ -2872,6 +2857,14 @@ func_ltwrapper_executable_p ()
     *.exe) ;;
     *) func_ltwrapper_exec_suffix=.exe ;;
     esac
+    case $host_os in
+    os2*)
+      func_stripname '' '.exe' "$1"
+      test -f "$1$func_ltwrapper_exec_suffix" &&
+        func_ltwrapper_script_p "$func_stripname_result"
+      return $?
+      ;;
+    esac
     $GREP "$magic_exe" "$1$func_ltwrapper_exec_suffix" >/dev/null 2>&1
 }
 
@@ -2881,6 +2874,13 @@ func_ltwrapper_executable_p ()
 # temporary ltwrapper_script.
 func_ltwrapper_scriptname ()
 {
+    case $host_os in
+    os2*)
+      func_stripname '' '.exe' "$1"
+      func_ltwrapper_scriptname_result=$func_stripname_result
+      return
+      ;;
+    esac
     func_dirname_and_basename "$1" "" "."
     func_stripname '' '.exe' "$func_basename_result"
     func_ltwrapper_scriptname_result=$func_dirname_result/$objdir/${func_stripname_result}_ltshwrapper
@@ -3015,9 +3015,8 @@ func_infer_tag ()
 	# was found and let the user know that the "--tag" command
 	# line option must be used.
 	if test -z "$tagname"; then
-	  func_echo "unable to infer tagged configuration with compiler."
-	  func_echo "Possible use of unsupported compiler."
-	  func_fatal_error "specify a tag with '--tag'. For more information, try '$progname --help'."
+	  func_echo "unable to infer tagged configuration"
+	  func_fatal_error "specify a tag with '--tag'"
 #	else
 #	  func_verbose "using $tagname tagged configuration"
 	fi
@@ -3179,39 +3178,11 @@ func_convert_core_msys_to_w32 ()
 {
   $debug_cmd
 
-  # Compatibility for original MSYS
-  if test "Xone" = "X$lt_cv_cmd_slashes"; then
-  func_convert_core_msys_to_w32_result=`( cmd /c echo "$1" ) 2>/dev/null |
-    $SED -e 's/[ ]*$//' -e "$sed_naive_backslashify"`
-  else # Assume 'lt_cv_cmd_slashes = "two"'
+  # awkward: cmd appends spaces to result
   func_convert_core_msys_to_w32_result=`( cmd //c echo "$1" ) 2>/dev/null |
     $SED -e 's/[ ]*$//' -e "$sed_naive_backslashify"`
-  fi
-  if test "$?" -ne 0; then
-      # on failure, ensure result is empty
-      func_convert_core_msys_to_w32_result=
-  fi
 }
 #end: func_convert_core_msys_to_w32
-
-
-# func_convert_core_msys_to_w32_with_cygpath ARG
-# Convert file name or path ARG with cygpath from MSYS format to w32
-# format. Return result in func_convert_core_msys_to_w32_with_cygpath_result.
-func_convert_core_msys_to_w32_with_cygpath ()
-{
-  $debug_cmd
-
-  # Since MSYS2 is packaged with cygpath, call cygpath in $PATH; no need
-  # to use LT_CYGPATH in this case.
-  func_convert_core_msys_to_w32_with_cygpath_result=`cygpath "$@" 2>/dev/null |
-	$SED -e 's/[ ]*$//' -e "$sed_naive_backslashify"`
-  if test "$?" -ne 0; then
-      # on failure, ensure result is empty
-      func_convert_core_msys_to_w32_with_cygpath_result=
-  fi
-}
-#end: func_convert_core_msys_to_w32_with_cygpath
 
 
 # func_convert_file_check ARG1 ARG2
@@ -3348,13 +3319,8 @@ func_convert_file_msys_to_w32 ()
 
   func_to_host_file_result=$1
   if test -n "$1"; then
-    if test "Xyes" = "X$cygpath_installed"; then
-      func_convert_core_msys_to_w32_with_cygpath -w "$1"
-      func_to_host_file_result=$func_convert_core_msys_to_w32_with_cygpath_result
-    else
-      func_convert_core_msys_to_w32 "$1"
-      func_to_host_file_result=$func_convert_core_msys_to_w32_result
-    fi
+    func_convert_core_msys_to_w32 "$1"
+    func_to_host_file_result=$func_convert_core_msys_to_w32_result
   fi
   func_convert_file_check "$1" "$func_to_host_file_result"
 }
@@ -3405,13 +3371,8 @@ func_convert_file_msys_to_cygwin ()
 
   func_to_host_file_result=$1
   if test -n "$1"; then
-    if test "Xyes" = "X$cygpath_installed"; then
-      func_convert_core_msys_to_w32_with_cygpath -w "$1"
-      func_cygpath -u "$func_convert_core_msys_to_w32_with_cygpath_result"
-    else
-      func_convert_core_msys_to_w32 "$1"
-      func_cygpath -u "$func_convert_core_msys_to_w32_result"
-    fi
+    func_convert_core_msys_to_w32 "$1"
+    func_cygpath -u "$func_convert_core_msys_to_w32_result"
     func_to_host_file_result=$func_cygpath_result
   fi
   func_convert_file_check "$1" "$func_to_host_file_result"
@@ -3512,13 +3473,8 @@ func_convert_path_msys_to_w32 ()
     # and winepath ignores them completely.
     func_stripname : : "$1"
     func_to_host_path_tmp1=$func_stripname_result
-    if test "Xyes" = "X$cygpath_installed"; then
-      func_convert_core_msys_to_w32_with_cygpath -w -p "$func_to_host_path_tmp1"
-      func_to_host_path_result=$func_convert_core_msys_to_w32_with_cygpath_result
-    else
-      func_convert_core_msys_to_w32 "$func_to_host_path_tmp1"
-      func_to_host_path_result=$func_convert_core_msys_to_w32_result
-    fi
+    func_convert_core_msys_to_w32 "$func_to_host_path_tmp1"
+    func_to_host_path_result=$func_convert_core_msys_to_w32_result
     func_convert_path_check : ";" \
       "$func_to_host_path_tmp1" "$func_to_host_path_result"
     func_convert_path_front_back_pathsep ":*" "*:" ";" "$1"
@@ -3582,13 +3538,8 @@ func_convert_path_msys_to_cygwin ()
     # See func_convert_path_msys_to_w32:
     func_stripname : : "$1"
     func_to_host_path_tmp1=$func_stripname_result
-    if test "Xyes" = "X$cygpath_installed"; then
-      func_convert_core_msys_to_w32_with_cygpath -w -p "$func_to_host_path_tmp1"
-      func_cygpath -u -p "$func_convert_core_msys_to_w32_with_cygpath_result"
-    else
-      func_convert_core_msys_to_w32 "$func_to_host_path_tmp1"
-      func_cygpath -u -p "$func_convert_core_msys_to_w32_result"
-    fi
+    func_convert_core_msys_to_w32 "$func_to_host_path_tmp1"
+    func_cygpath -u -p "$func_convert_core_msys_to_w32_result"
     func_to_host_path_result=$func_cygpath_result
     func_convert_path_check : : \
       "$func_to_host_path_tmp1" "$func_to_host_path_result"
@@ -4178,7 +4129,8 @@ The following components of LINK-COMMAND are treated specially:
   -no-undefined     declare that a library does not refer to external symbols
   -o OUTPUT-FILE    create OUTPUT-FILE from the specified objects
   -objectlist FILE  use a list of object files found in FILE to specify objects
-  -os2dllname NAME  force a short DLL name on OS/2 (no effect on other OSes)
+  -shortname NAME   override DLL name (effective only on OS/2)
+  -buildlevel STR   buildlevel string for the DLL file (effective only on OS/2)
   -precious-files-regex REGEX
                     don't remove output files matching REGEX
   -release RELEASE  specify package release information
@@ -4348,7 +4300,7 @@ func_mode_execute ()
       if eval "test -z \"\$$shlibpath_var\""; then
 	eval "$shlibpath_var=\"\$dir\""
       else
-	eval "$shlibpath_var=\"\$dir:\$$shlibpath_var\""
+	eval "$shlibpath_var=\"\$dir\$PATH_SEPARATOR\$$shlibpath_var\""
       fi
     done
 
@@ -4379,6 +4331,20 @@ func_mode_execute ()
       # Quote arguments (to preserve shell metacharacters).
       func_append_quoted args "$file"
     done
+
+    # OS/2 must load the requested DLLs even when a DLL with the same
+    # module name is already loaded by another process.
+    case $host_os in
+    os2*)
+      if $opt_dry_run; then
+        echo "LIBPATHSTRICT=T"
+        echo "export LIBPATHSTRICT"
+      else
+        LIBPATHSTRICT=T
+        export LIBPATHSTRICT
+      fi
+      ;;
+    esac
 
     if $opt_dry_run; then
       # Display what would be done.
@@ -4520,14 +4486,6 @@ func_mode_finish ()
       fi
       echo
 
-      echo "After a 'make install' for many GNU/Linux systems, 'ldconfig LIBDIR'"
-      echo "may need to be executed to help locate newly installed libraries,"
-      echo "but you should consult with a system administrator before updating"
-      echo "the shared library cache as this should be done with great care"
-      echo "and consideration. (See the 'Platform-specific configuration notes'"
-      echo "section of the documentation for more information.)"
-      echo
-
       echo "See any operating system documentation about shared libraries for"
       case $host in
 	solaris2.[6789]|solaris2.1[0-9])
@@ -4602,7 +4560,7 @@ func_mode_install ()
 	  prev=$arg
 	fi
 	;;
-      -g | -m | -o | -S | -t)
+      -g | -m | -o)
 	prev=$arg
 	;;
       -s)
@@ -4808,8 +4766,18 @@ func_mode_install ()
 	    # so we also need to try rm && ln -s.
 	    for linkname
 	    do
-	      test "$linkname" != "$realname" \
-		&& func_show_eval "(cd $destdir && { $LN_S -f $realname $linkname || { $RM $linkname && $LN_S $realname $linkname; }; })"
+	      if test "$linkname" != "$realname"; then
+		case $host_os in
+		os2*)
+		  # Create import libraries instead of links on OS/2
+		  eval shared_ext=\"$shrext_cmds\"
+		  func_show_eval "(emximp -o $destdir/$linkname $dir/${realname%%$shared_ext}.def)"
+		  ;;
+		*)
+		  func_show_eval "(cd $destdir && { $LN_S -f $realname $linkname || { $RM $linkname && $LN_S $realname $linkname; }; })"
+		  ;;
+		esac
+	      fi
 	    done
 	  fi
 
@@ -4895,7 +4863,7 @@ func_mode_install ()
 
 	# Do a test to see if this is really a libtool program.
 	case $host in
-	*cygwin* | *mingw* | *windows*)
+	*cygwin* | *mingw* | *windows* | *os2*)
 	    if func_ltwrapper_executable_p "$file"; then
 	      func_ltwrapper_scriptname "$file"
 	      wrapper=$func_ltwrapper_scriptname_result
@@ -5118,7 +5086,7 @@ extern \"C\" {
 
 	  # Prepare the list of exported symbols
 	  if test -z "$export_symbols"; then
-	    export_symbols=$output_objdir/$outputname.expsym
+	    export_symbols=$output_objdir/$outputname.exp
 	    $opt_dry_run || {
 	      $RM $export_symbols
 	      eval "$SED -n -e '/^: @PROGRAM@ $/d' -e 's/^.* \(.*\)$/\1/p' "'< "$nlist" > "$export_symbols"'
@@ -5131,8 +5099,8 @@ extern \"C\" {
 	    }
 	  else
 	    $opt_dry_run || {
-	      eval "$SED -e 's/\([].[*^$]\)/\\\\\1/g' -e 's/^/ /' -e 's/$/$/'"' < "$export_symbols" > "$output_objdir/$outputname.expsym"'
-	      eval '$GREP -f "$output_objdir/$outputname.expsym" < "$nlist" > "$nlist"T'
+	      eval "$SED -e 's/\([].[*^$]\)/\\\\\1/g' -e 's/^/ /' -e 's/$/$/'"' < "$export_symbols" > "$output_objdir/$outputname.exp"'
+	      eval '$GREP -f "$output_objdir/$outputname.exp" < "$nlist" > "$nlist"T'
 	      eval '$MV "$nlist"T "$nlist"'
 	      case $host in
 	        *cygwin* | *mingw* | *windows* | *cegcc* )
@@ -5655,7 +5623,7 @@ func_extract_archives ()
 	    $RM -rf unfat-$$
 	    cd "$darwin_orig_dir"
 	  else
-	    cd "$darwin_orig_dir"
+	    cd $darwin_orig_dir
 	    func_extract_an_archive "$my_xdir" "$my_xabs"
 	  fi # $darwin_arches
 	} # !$opt_dry_run
@@ -5949,20 +5917,37 @@ func_exec_program ()
 	if test -n "$dllsearchpath"; then
 	  $ECHO "\
     # Add the dll search path components to the executable PATH
-    PATH=$dllsearchpath:\$PATH
+    PATH=\"$dllsearchpath$wrapper_path_separator\$PATH\"
 "
 	fi
+
+	case $host_os in
+	os2*)
+	  $ECHO "\
+    # Keep uninstalled DLLs isolated from already loaded DLLs.
+    LIBPATHSTRICT=T
+    export LIBPATHSTRICT
+"
+	  ;;
+	esac
 
 	# Export our shlibpath_var if we have one.
 	if test yes = "$shlibpath_overrides_runpath" && test -n "$shlibpath_var" && test -n "$temp_rpath"; then
 	  $ECHO "\
     # Add our own library path to $shlibpath_var
     $shlibpath_var=\"$temp_rpath\$$shlibpath_var\"
-
+"
+	  case $host_os in
+	  os2*) ;;
+	  *)
+	    $ECHO "\
     # Some systems cannot cope with colon-terminated $shlibpath_var
     # The second colon is a workaround for a bug in BeOS R4 sed
     $shlibpath_var=\`\$ECHO \"\$$shlibpath_var\" | $SED 's/::*\$//'\`
-
+"
+	    ;;
+	  esac
+	  $ECHO "\
     export $shlibpath_var
 "
 	fi
@@ -6052,7 +6037,6 @@ int setenv (const char *, const char *, int);
 # define getcwd  _getcwd
 # define putenv  _putenv
 # define S_IXUSR _S_IEXEC
-# define MSVC_ISDIR(m)(((m) & S_IFMT) == S_IFDIR)
 #elif defined __MINGW32__
 # define setmode _setmode
 # define stat    _stat
@@ -6448,13 +6432,8 @@ check_executable (const char *path)
   if ((!path) || (!*path))
     return 0;
 
-#ifdef _MSC_VER
-  if ((stat (path, &st) >= 0) && !MSVC_ISDIR (st.st_mode)
+  if ((stat (path, &st) >= 0)
       && (st.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)))
-#else
-  if ((stat (path, &st) >= 0) && !S_ISDIR (st.st_mode)
-      && (st.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)))
-#endif
     return 1;
   else
     return 0;
@@ -6976,7 +6955,7 @@ func_mode_link ()
     $debug_cmd
 
     case $host in
-    *-*-cygwin* | *-*-mingw* | *-*-windows* | *-*-pw32* | *-*-os2* | *-cegcc*)
+    *-*-cygwin* | *-*-mingw* | *-*-windows* | *-*-pw32* | *-cegcc*)
       # It is impossible to link a dll without this setting, and
       # we shouldn't force the makefile maintainer to figure out
       # what system we are compiling for in order to pass an extra
@@ -6988,15 +6967,16 @@ func_mode_link ()
       # even a static library is built.  For now, we need to specify
       # -no-undefined on the libtool link line when we can be certain
       # that all symbols are satisfied, otherwise we get a static library.
-      case $host in
-      *-*-os2*)
-        # OS/2 does not allow undefined symbols at all when linking a dll.
-        allow_undefined=no
-        ;;
-      *)
-        allow_undefined=yes
-        ;;
-      esac
+      allow_undefined=yes
+      ;;
+    *-*-os2*)
+      # OS/2 is like Windows (see above).  It is the expected behavior to
+      # not build a static library when the DLL cannot be built due to
+      # undefined symbols.
+      allow_undefined=no
+
+      # Provide a default value for -buildlevel if available.
+      test -n "$LT_BUILDLEVEL" && buildlevel="$LT_BUILDLEVEL"
       ;;
     *)
       allow_undefined=yes
@@ -7019,6 +6999,10 @@ func_mode_link ()
     compiler_flags=
     linker_flags=
     dllsearchpath=
+    wrapper_path_separator=:
+    case $host_os in
+    os2*) wrapper_path_separator=$PATH_SEPARATOR ;;
+    esac
     lib_search_path=`pwd`
     inst_prefix_dir=
     new_inherited_linker_flags=
@@ -7037,7 +7021,6 @@ func_mode_link ()
     module=no
     no_install=no
     objs=
-    os2dllname=
     non_pic_objects=
     precious_files_regex=
     prefer_static_libs=no
@@ -7068,7 +7051,7 @@ func_mode_link ()
 	build_old_libs=no
 	break
 	;;
-      -all-static | -static | -static-libtool-libs | --static | -Bstatic)
+      -all-static | -static | -static-libtool-libs)
 	case $arg in
 	-all-static)
 	  if test yes = "$build_libtool_libs" && test -z "$link_static_flag"; then
@@ -7085,7 +7068,7 @@ func_mode_link ()
 	  fi
 	  prefer_static_libs=built
 	  ;;
-	-static-libtool-libs | --static | -Bstatic)
+	-static-libtool-libs)
 	  if test -z "$pic_flag" && test -n "$link_static_flag"; then
 	    dlopen_self=$dlopen_self_static
 	  fi
@@ -7101,16 +7084,6 @@ func_mode_link ()
 
     # See if our shared archives depend on static archives.
     test -n "$old_archive_from_new_cmds" && build_old_libs=yes
-
-    # make sure "-Xpreprocessor -fopenmp" is processed as one token
-    case $@ in
-    *-Xpreprocessor\ -fopenmp*)
-      fopenmp_match="-Xpreprocessor -fopenmp"
-      ;;
-    *)
-      fopenmp_match=-fopenmp
-      ;;
-    esac
 
     # Go through the arguments, transforming them on the way.
     while test "$#" -gt 0; do
@@ -7307,11 +7280,6 @@ func_mode_link ()
 	  prev=
 	  continue
 	  ;;
-	os2dllname)
-	  os2dllname=$arg
-	  prev=
-	  continue
-	  ;;
 	precious_regex)
 	  precious_files_regex=$arg
 	  prev=
@@ -7341,6 +7309,16 @@ func_mode_link ()
 	    *) func_append xrpath " $arg" ;;
 	    esac
 	  fi
+	  prev=
+	  continue
+	  ;;
+	shortname)
+	  shortname_cmds='$ECHO '"$arg"' | cut -b -$(( 8-${#release}-${#versuffix} ))'
+	  prev=
+	  continue
+	  ;;
+	buildlevel)
+	  buildlevel=$arg
 	  prev=
 	  continue
 	  ;;
@@ -7377,13 +7355,8 @@ func_mode_link ()
 	  continue
 	  ;;
 	xlinker)
-	  func_append linker_flags "$qarg,"
-	  # Args in the var 'compiler_flags' causes warnings in MSVC
-	  func_cc_basename "$CC"
-	  case $func_cc_basename_result in
-	    cl|cl.exe) ;;
-	    *) func_append compiler_flags " $wl$qarg" ;;
-	  esac
+	  func_append linker_flags " $qarg"
+	  func_append compiler_flags " $wl$qarg"
 	  prev=
 	  func_append compile_command " $wl$qarg"
 	  func_append finalize_command " $wl$qarg"
@@ -7510,15 +7483,15 @@ func_mode_link ()
 	case $host in
 	*-*-cygwin* | *-*-mingw* | *-*-windows* | *-*-pw32* | *-*-os2* | *-cegcc*)
 	  testbindir=`$ECHO "$dir" | $SED 's*/lib$*/bin*'`
-	  case :$dllsearchpath: in
-	  *":$dir:"*) ;;
-	  ::) dllsearchpath=$dir;;
-	  *) func_append dllsearchpath ":$dir";;
+	  case $wrapper_path_separator$dllsearchpath$wrapper_path_separator in
+	  *"$wrapper_path_separator$dir$wrapper_path_separator"*) ;;
+	  "$wrapper_path_separator$wrapper_path_separator") dllsearchpath=$dir;;
+	  *) func_append dllsearchpath "$wrapper_path_separator$dir";;
 	  esac
-	  case :$dllsearchpath: in
-	  *":$testbindir:"*) ;;
-	  ::) dllsearchpath=$testbindir;;
-	  *) func_append dllsearchpath ":$testbindir";;
+	  case $wrapper_path_separator$dllsearchpath$wrapper_path_separator in
+	  *"$wrapper_path_separator$testbindir$wrapper_path_separator"*) ;;
+	  "$wrapper_path_separator$wrapper_path_separator") dllsearchpath=$testbindir;;
+	  *) func_append dllsearchpath "$wrapper_path_separator$testbindir";;
 	  esac
 	  ;;
 	esac
@@ -7601,7 +7574,7 @@ func_mode_link ()
 	continue
 	;;
       -mt|-mthreads|-kthread|-Kthread|-pthreads|--thread-safe \
-      |-threads|$fopenmp_match|fopenmp=*|-openmp|-mp|-xopenmp|-omp|-qsmp=*)
+      |-threads|-fopenmp|-fopenmp=*|-openmp|-mp|-xopenmp|-omp|-qsmp=*)
 	func_append compiler_flags " $arg"
 	func_append compile_command " $arg"
 	func_append finalize_command " $arg"
@@ -7627,6 +7600,8 @@ func_mode_link ()
 	*-*-cygwin* | *-*-mingw* | *-*-windows* | *-*-pw32* | *-*-os2* | *-*-darwin* | *-cegcc*)
 	  # The PATH hackery in wrapper scripts is required on Windows
 	  # and Darwin in order for the loader to find any dlls it needs.
+	  func_warning "'-no-install' is ignored for $host"
+	  func_warning "assuming '-no-fast-install' instead"
 	  fast_install=no
 	  ;;
 	*) no_install=yes ;;
@@ -7641,11 +7616,6 @@ func_mode_link ()
 
       -objectlist)
 	prev=objectlist
-	continue
-	;;
-
-      -os2dllname)
-	prev=os2dllname
 	continue
 	;;
 
@@ -7694,6 +7664,16 @@ func_mode_link ()
 
       -shared)
 	# The effects of -shared are defined in a previous loop.
+	continue
+	;;
+
+      -shortname | -os2dllname)
+	prev=shortname
+	continue
+	;;
+
+      -buildlevel)
+	prev=buildlevel
 	continue
 	;;
 
@@ -7748,11 +7728,6 @@ func_mode_link ()
 	arg=$func_stripname_result
 	;;
 
-	-Wl,--as-needed|-Wl,--no-as-needed)
-	deplibs="$deplibs $arg"
-	continue
-	;;
-
       -Wl,*)
 	func_stripname '-Wl,' '' "$arg"
 	args=$func_stripname_result
@@ -7762,13 +7737,8 @@ func_mode_link ()
 	  IFS=$save_ifs
           func_quote_arg pretty "$flag"
 	  func_append arg " $wl$func_quote_arg_result"
-	  # Args in the var 'compiler_flags' causes warnings in MSVC
-	  func_cc_basename "$CC"
-	  case $func_cc_basename_result in
-	     cl|cl.exe) ;;
-	     *) func_append compiler_flags " $wl$func_quote_arg_result" ;;
-	  esac
-	  func_append linker_flags "$func_quote_arg_result,"
+	  func_append compiler_flags " $wl$func_quote_arg_result"
+	  func_append linker_flags " $func_quote_arg_result"
 	done
 	IFS=$save_ifs
 	func_stripname ' ' '' "$arg"
@@ -7814,7 +7784,6 @@ func_mode_link ()
       # @file                GCC response files
       # -tp=*                Portland pgcc target processor selection
       # --sysroot=*          for sysroot support
-      # --target=*           for target architecture support
       # -O*, -g*, -flto*, -fwhopr*, -fuse-linker-plugin GCC link-time optimization
       # -specs=*             GCC specs files
       # -stdlib=*            select c++ std lib with clang
@@ -7828,20 +7797,19 @@ func_mode_link ()
       # -fuse-ld=*           Linker select flags for GCC
       # -static-*            direct GCC to link specific libraries statically
       # -fcilkplus           Cilk Plus language extension features for C/C++
-      # -resource-dir=*      for selecting compiler resource directory with clang
       # -rtlib=*             select c runtime lib with clang
       # --unwindlib=*        select unwinder library with clang
       # -f{file|debug|macro|profile}-prefix-map=* needed for lto linking
       # -Wa,*                Pass flags directly to the assembler
-      # -W*                  Warnings, needed for lto
+      # -Werror, -Werror=*   Report (specified) warnings as errors
       -64|-mips[0-9]|-r[0-9][0-9]*|-xarch=*|-xtarget=*|+DA*|+DD*|-q*|-m*| \
-      -t[45]*|-txscale*|-p|-pg|--coverage|-fprofile-*|-F*|@*|-tp=*|--sysroot=*|--target=*| \
+      -t[45]*|-txscale*|-p|-pg|--coverage|-fprofile-*|-F*|@*|-tp=*|--sysroot=*| \
       -O*|-g*|-flto*|-fwhopr*|-fuse-linker-plugin|-fstack-protector*|-no-canonical-prefixes| \
-      -stdlib=*|-resource-dir=*|-rtlib=*|--unwindlib=*| \
+      -stdlib=*|-rtlib=*|--unwindlib=*| \
       -specs=*|-fsanitize=*|-fno-sanitize*|-shared-libsan|-static-libsan| \
       -ffile-prefix-map=*|-fdebug-prefix-map=*|-fmacro-prefix-map=*|-fprofile-prefix-map=*| \
       -fdiagnostics-color*|-frecord-gcc-switches| \
-      -fuse-ld=*|-static-*|-fcilkplus|-W*)
+      -fuse-ld=*|-static-*|-fcilkplus|-Wa,*|-Werror|-Werror=*)
         func_quote_arg pretty "$arg"
 	arg=$func_quote_arg_result
         func_append compile_command " $arg"
@@ -7867,6 +7835,17 @@ func_mode_link ()
 	  func_quote_arg pretty "$arg"
 	  arg=$func_quote_arg_result
         fi
+	;;
+
+      # OS/2 uses -Zxxx to specify OS/2-specific options
+      -Z*)
+	compiler_flags="$compiler_flags $arg"
+	func_append compile_command " $arg"
+	func_append finalize_command " $arg"
+	case $arg in
+	-Zlinker | -Zstack) prev=xcompiler;;
+	esac
+	continue
 	;;
 
       # Some other compiler flag.
@@ -7963,9 +7942,10 @@ func_mode_link ()
 	fi
 	;;
 
-      *.$libext|*.so)
-	# An archive or an explicit shared library.
+      *.$libext)
+	# An archive.
 	func_append deplibs " $arg"
+	func_append old_deplibs " $arg"
 	continue
 	;;
 
@@ -8181,17 +8161,8 @@ func_mode_link ()
 	lib=
 	found=false
 	case $deplib in
-	-Wl,--as-needed|-Wl,--no-as-needed)
-	   if test prog,link = "$linkmode,$pass"; then
-         compile_deplibs="$deplib $compile_deplibs"
-         finalize_deplibs="$deplib $finalize_deplibs"
-       else
-         deplibs="$deplib $deplibs"
-       fi
-       continue
-       ;;
 	-mt|-mthreads|-kthread|-Kthread|-pthread|-pthreads|--thread-safe \
-        |-threads|$fopenmp_match|fopenmp=*|-openmp|-mp|-xopenmp|-omp|-qsmp=*)
+        |-threads|-fopenmp|-fopenmp=*|-openmp|-mp|-xopenmp|-omp|-qsmp=*)
 	  if test prog,link = "$linkmode,$pass"; then
 	    compile_deplibs="$deplib $compile_deplibs"
 	    finalize_deplibs="$deplib $finalize_deplibs"
@@ -8237,33 +8208,66 @@ func_mode_link ()
 	    # If $allow_libtool_libs_with_static_runtimes && $deplib is a stdlib,
 	    # We need to do some special things here, and not later.
 	    if test yes = "$allow_libtool_libs_with_static_runtimes"; then
-	      case " $predeps $postdeps " in
-	      *" $deplib "*)
-		if func_lalib_p "$lib"; then
-		  library_names=
-		  old_library=
-		  func_source "$lib"
-		  for l in $old_library $library_names; do
-		    ll=$l
-		  done
-		  if test "X$ll" = "X$old_library"; then # only static version available
-		    found=false
-		    func_dirname "$lib" "" "."
-		    ladir=$func_dirname_result
-		    lib=$ladir/$old_library
-		    if test prog,link = "$linkmode,$pass"; then
-		      compile_deplibs="$deplib $compile_deplibs"
-		      finalize_deplibs="$deplib $finalize_deplibs"
-		    else
-		      deplibs="$deplib $deplibs"
-		      test lib = "$linkmode" && newdependency_libs="$deplib $newdependency_libs"
+	      case $host_os in
+	      os2*)
+		case " $predeps $postdeps " in
+		*" $deplib "*) ;;
+		*)
+		  if func_lalib_p "$lib"; then
+		    library_names=
+		    old_library=
+		    func_source "$lib"
+		    for l in $old_library $library_names; do
+		      ll=$l
+		    done
+		    if test "X$ll" = "X$old_library"; then # only static version available
+		      found=false
+		      func_dirname "$lib" "" "."
+		      ladir=$func_dirname_result
+		      lib=$ladir/$old_library
+		      if test prog,link = "$linkmode,$pass"; then
+			compile_deplibs="$deplib $compile_deplibs"
+			finalize_deplibs="$deplib $finalize_deplibs"
+		      else
+			deplibs="$deplib $deplibs"
+			test lib = "$linkmode" && newdependency_libs="$deplib $newdependency_libs"
+		      fi
+		      continue
 		    fi
-		    continue
 		  fi
-		fi
+ 		  ;;
+ 		esac
 		;;
-	      *) ;;
-	      esac
+	      *)
+	        case " $predeps $postdeps " in
+	        *" $deplib "*)
+		  if func_lalib_p "$lib"; then
+		    library_names=
+		    old_library=
+		    func_source "$lib"
+		    for l in $old_library $library_names; do
+		      ll=$l
+		    done
+		    if test "X$ll" = "X$old_library"; then # only static version available
+		      found=false
+		      func_dirname "$lib" "" "."
+		      ladir=$func_dirname_result
+		      lib=$ladir/$old_library
+		      if test prog,link = "$linkmode,$pass"; then
+		        compile_deplibs="$deplib $compile_deplibs"
+		        finalize_deplibs="$deplib $finalize_deplibs"
+		      else
+		        deplibs="$deplib $deplibs"
+		        test lib = "$linkmode" && newdependency_libs="$deplib $newdependency_libs"
+		      fi
+		      continue
+		    fi
+		  fi
+		  ;;
+	        *) ;;
+	        esac
+ 	        ;;
+ 	      esac # case $host_os in
 	    fi
 	  else
 	    # deplib doesn't seem to be a libtool library
@@ -8341,43 +8345,15 @@ func_mode_link ()
 	  func_resolve_sysroot "$deplib"
 	  lib=$func_resolve_sysroot_result
 	  ;;
-	 *.so)
-	   case $linkmode,$pass in
-	     lib,*)
-	       deplibs="$deplib $deplibs"
-	       newdependency_libs="$deplib $newdependency_libs"
-	       ;;
-	     prog,link)
-	       compile_deplibs="$deplib $compile_deplibs"
-	       finalize_deplibs="$deplib $finalize_deplibs"
-	       ;;
-	     prog,*)
-	       deplibs="$deplib $deplibs"
-	       ;;
-	     *)
-	       func_warning "'$deplib' is ignored for archives/objects"
-	       ;;
-	   esac
-	   continue
-	   ;;
 	*.$libext)
 	  if test conv = "$pass"; then
 	    deplibs="$deplib $deplibs"
 	    continue
-	  else
-	    func_append old_deplibs " $deplib"
 	  fi
 	  case $linkmode in
 	  lib)
-	    # Linking convenience modules and compiler provided static libraries
-	    # into shared libraries is allowed, but linking other static
-	    # libraries is non-portable.
-	    case $deplib in
-	      */libgcc*.$libext | */libclang_rt*.$libext)
-		deplibs="$deplib $deplibs"
-		continue
-	      ;;
-	    esac
+	    # Linking convenience modules into shared libraries is allowed,
+	    # but linking other static libraries is non-portable.
 	    case " $dlpreconveniencelibs " in
 	    *" $deplib "*) ;;
 	    *)
@@ -8394,11 +8370,14 @@ func_mode_link ()
 		pass_all)
 		  valid_a_lib=:
 		;;
+	      *os2*)
+		func_arith $current - $age
+		major=$func_arith_result
+		versuffix="$major"
+		;;
 	      esac
 	      if $valid_a_lib; then
-		if test yes != "$build_old_libs"; then
-		  func_warning "Linking the shared library $output against the static library $deplib is not portable!"
-		fi
+		func_warning "Linking the shared library $output against the static library $deplib is not portable!"
 		deplibs="$deplib $deplibs"
 	      else
 		func_warning "Trying to link with static lib archive $deplib."
@@ -8500,19 +8479,19 @@ func_mode_link ()
 	    # It is a libtool convenience library, so add in its objects.
 	    func_append convenience " $ladir/$objdir/$old_library"
 	    func_append old_convenience " $ladir/$objdir/$old_library"
-	    tmp_libs=
-	    for deplib in $dependency_libs; do
-	      deplibs="$deplib $deplibs"
-	      if $opt_preserve_dup_deps; then
-	        case "$tmp_libs " in
-	          *" $deplib "*) func_append specialdeplibs " $deplib" ;;
-	        esac
-	      fi
-	      func_append tmp_libs " $deplib"
-	    done
 	  elif test prog != "$linkmode" && test lib != "$linkmode"; then
 	    func_fatal_error "'$lib' is not a convenience library"
 	  fi
+	  tmp_libs=
+	  for deplib in $dependency_libs; do
+	    deplibs="$deplib $deplibs"
+	    if $opt_preserve_dup_deps; then
+	      case "$tmp_libs " in
+	      *" $deplib "*) func_append specialdeplibs " $deplib" ;;
+	      esac
+	    fi
+	    func_append tmp_libs " $deplib"
+	  done
 	  continue
 	fi # $pass = conv
 
@@ -8699,11 +8678,11 @@ func_mode_link ()
 	    # We need to hardcode the library path
 	    if test -n "$shlibpath_var" && test -z "$avoidtemprpath"; then
 	      # Make sure the rpath contains only unique directories.
-	      case $temp_rpath: in
-	      *"$absdir:"*) ;;
+	      case $temp_rpath$wrapper_path_separator in
+	      *"$absdir$wrapper_path_separator"*) ;;
               *) case $absdir in
-                 "$progdir/"*) func_append temp_rpath "$absdir:" ;;
-                 *)            func_append temp_rpath_tail "$absdir:" ;;
+                 "$progdir/"*) func_append temp_rpath "$absdir$wrapper_path_separator" ;;
+                 *)            func_append temp_rpath_tail "$absdir$wrapper_path_separator" ;;
                  esac
 	      esac
 	    fi
@@ -9135,6 +9114,28 @@ func_mode_link ()
 		    fi
 		  fi
 		  ;;
+		*-*-os2*)
+		  depdepl=
+		  deplibrary_names=
+		  if test "$build_old_libs" != yes && test "$link_static" != yes ; then
+		    eval deplibrary_names=`${SED} -n -e 's/^library_names=\(.*\)$/\1/p' $deplib`
+		  fi
+		  if test -z "$deplibrary_names" ; then
+		    # fall back to static library
+		    eval deplibrary_names=`${SED} -n -e 's/^old_library=\(.*\)$/\1/p' $deplib`
+		  fi
+		  if test -n "$deplibrary_names" ; then
+		    for tmp in $deplibrary_names ; do
+		      depdepl=$tmp
+		    done
+		    if test -f "$absdir/$objdir/$depdepl" ; then
+		      depdepl="$absdir/$objdir/$depdepl"
+		      compiler_flags="$compiler_flags $depdepl"
+		      linker_flags="$linker_flags $depdepl"
+		    fi
+		  fi
+		  path=
+		  ;;
 		*)
 		  path=-L$absdir/$objdir
 		  ;;
@@ -9337,6 +9338,7 @@ func_mode_link ()
       # Now set the variables for building old libraries.
       build_libtool_libs=no
       oldlibs=$output
+      func_append objs "$old_deplibs"
       ;;
 
     lib)
@@ -9430,7 +9432,7 @@ func_mode_link ()
 	  #
 	  case $version_type in
 	  # correct linux to gnu/linux during the next big refactor
-	  darwin|freebsd-elf|linux|midnightbsd-elf|osf|qnx|windows|none)
+	  darwin|freebsd-elf|linux|midnightbsd-elf|osf|qnx|windows|os2|none)
 	    func_arith $number_major + $number_minor
 	    current=$func_arith_result
 	    age=$number_minor
@@ -9461,21 +9463,29 @@ func_mode_link ()
 	esac
 
 	# Check that each of the things are valid numbers.
-	if echo "$current" | $EGREP -v '(^0$)|(^[1-9]$)|(^[1-9][0-9]{1,4}$)' > /dev/null; then
-	  func_error "CURRENT '$current' must be a nonnegative integer and <= 5 digits"
+	case $current in
+	0|[1-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9]) ;;
+	*)
+	  func_error "CURRENT '$current' must be a nonnegative integer"
 	  func_fatal_error "'$vinfo' is not valid version information"
-	fi
+	  ;;
+	esac
 
-	# Currently limiting revision length by Unix epoch time in nanoseconds.
-	if echo "$revision" | $EGREP -v '(^0$)|(^[1-9]$)|(^[1-9][0-9]{1,18}$)' > /dev/null; then
-	  func_error "REVISION '$revision' must be a nonnegative integer and <= 19 digits"
+	case $revision in
+	0|[1-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9]) ;;
+	*)
+	  func_error "REVISION '$revision' must be a nonnegative integer"
 	  func_fatal_error "'$vinfo' is not valid version information"
-	fi
+	  ;;
+	esac
 
-	if echo "$age" | $EGREP -v '(^0$)|(^[1-9]$)|(^[1-9][0-9]{1,4}$)' > /dev/null; then
-	  func_error "AGE '$age' must be a nonnegative integer and <= 5 digits"
+	case $age in
+	0|[1-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9]) ;;
+	*)
+	  func_error "AGE '$age' must be a nonnegative integer"
 	  func_fatal_error "'$vinfo' is not valid version information"
-	fi
+	  ;;
+	esac
 
 	if test "$age" -gt "$current"; then
 	  func_error "AGE '$age' is greater than the current interface number '$current'"
@@ -9555,6 +9565,17 @@ func_mode_link ()
 	  func_arith $current - $age
 	  major=.$func_arith_result
 	  versuffix=$major.$age.$revision
+	  ;;
+
+	os2)
+	  # Use only major as suffix to save space in 8.3 file name format
+	  func_arith $current - $age
+	  major=$func_arith_result
+	  versuffix="$major"
+	  # Also shorten release AMAP by removing dashes and dots (same 8.3 limit)
+	  if test -n "$release"; then
+	    release=`$ECHO "${release}" | tr -d \"-.\"`
+	  fi
 	  ;;
 
 	osf)
@@ -10163,7 +10184,7 @@ func_mode_link ()
 	if test -z "$export_symbols"; then
 	  if test yes = "$always_export_symbols" || test -n "$export_symbols_regex"; then
 	    func_verbose "generating symbol list for '$libname.la'"
-	    export_symbols=$output_objdir/$libname.expsym
+	    export_symbols=$output_objdir/$libname.exp
 	    $opt_dry_run || $RM $export_symbols
 	    cmds=$export_symbols_cmds
 	    save_ifs=$IFS; IFS='~'
@@ -10429,7 +10450,7 @@ func_mode_link ()
 
 	    ${skipped_export-false} && {
 	      func_verbose "generating symbol list for '$libname.la'"
-	      export_symbols=$output_objdir/$libname.expsym
+	      export_symbols=$output_objdir/$libname.exp
 	      $opt_dry_run || $RM $export_symbols
 	      libobjs=$output
 	      # Append the command to create the export file.
@@ -10576,7 +10597,16 @@ func_mode_link ()
 	# Create links to the real library.
 	for linkname in $linknames; do
 	  if test "$realname" != "$linkname"; then
-	    func_show_eval '(cd "$output_objdir" && $RM "$linkname" && $LN_S "$realname" "$linkname")' 'exit $?'
+	    case $host_os in
+	    os2*)
+	      # Create import libraries instead of links on OS/2
+	      eval shared_ext=\"$shrext_cmds\"
+	      func_show_eval '(emximp -o $output_objdir/$linkname $output_objdir/${realname%%$shared_ext}.def)' 'exit $?'
+	      ;;
+	    *)
+	      func_show_eval '(cd "$output_objdir" && $RM "$linkname" && $LN_S "$realname" "$linkname")' 'exit $?'
+	      ;;
+	    esac
 	  fi
 	done
 
@@ -10813,15 +10843,15 @@ func_mode_link ()
 	case $host in
 	*-*-cygwin* | *-*-mingw* | *-*-windows* | *-*-pw32* | *-*-os2* | *-cegcc*)
 	  testbindir=`$ECHO "$libdir" | $SED -e 's*/lib$*/bin*'`
-	  case :$dllsearchpath: in
-	  *":$libdir:"*) ;;
-	  ::) dllsearchpath=$libdir;;
-	  *) func_append dllsearchpath ":$libdir";;
+	  case $wrapper_path_separator$dllsearchpath$wrapper_path_separator in
+	  *"$wrapper_path_separator$libdir$wrapper_path_separator"*) ;;
+	  "$wrapper_path_separator$wrapper_path_separator") dllsearchpath=$libdir;;
+	  *) func_append dllsearchpath "$wrapper_path_separator$libdir";;
 	  esac
-	  case :$dllsearchpath: in
-	  *":$testbindir:"*) ;;
-	  ::) dllsearchpath=$testbindir;;
-	  *) func_append dllsearchpath ":$testbindir";;
+	  case $wrapper_path_separator$dllsearchpath$wrapper_path_separator in
+	  *"$wrapper_path_separator$testbindir$wrapper_path_separator"*) ;;
+	  "$wrapper_path_separator$wrapper_path_separator") dllsearchpath=$testbindir;;
+	  *) func_append dllsearchpath "$wrapper_path_separator$testbindir";;
 	  esac
 	  ;;
 	esac
@@ -10889,7 +10919,7 @@ func_mode_link ()
         # Disable wrappers for cegcc and mingw32ce hosts, we are cross compiling anyway.
         wrappers_required=false
         ;;
-      *cygwin* | *mingw* | *windows* )
+      *cygwin* | *mingw* | *windows* | *os2* )
         test yes = "$build_libtool_libs" || wrappers_required=false
         ;;
       *)
@@ -11059,13 +11089,7 @@ func_mode_link ()
 	    # compiling, it, like the target executable, must be
 	    # executed on the $host or under an emulation environment.
 	    $opt_dry_run || {
-	      func_cc_basename "$LTCC"
-	      case $func_cc_basename_result in
-		cl|cl.exe)
-		  $LTCC $LTCFLAGS -Fe$cwrapper $cwrappersource ;;
-		*)
-		  $LTCC $LTCFLAGS -o $cwrapper $cwrappersource ;;
-	      esac
+	      $LTCC $LTCFLAGS -o $cwrapper $cwrappersource
 	      $STRIP $cwrapper
 	    }
 
@@ -11088,6 +11112,15 @@ func_mode_link ()
 
 	    func_emit_wrapper no > $output
 	    chmod +x $output
+	    case $host_os in
+	    os2*)
+	      if $opt_quiet; then
+	        func_show_eval 'libc-script-launcher --force --install "$output" > /dev/null' 'exit $?'
+	      else
+	        func_show_eval 'libc-script-launcher --force --install "$output"' 'exit $?'
+	      fi
+	      ;;
+	    esac
 	  ;;
 	esac
       }
@@ -11110,11 +11143,7 @@ func_mode_link ()
 	  build_libtool_libs=no
           ;;
 	*)
-	  oldobjs=$non_pic_objects
-	  # This is not correct to add old_deplibs creating an archive
-	  # so append them only when creating an executable or a shared
-	  # library.
-	  test yes != "$build_old_libs" && oldobjs="$oldobjs $old_deplibs"
+	  oldobjs="$old_deplibs $non_pic_objects"
 	  $preload && test -f "$symfileobj" \
 	    && func_append oldobjs " $symfileobj"
 	  addlibs=$old_convenience
@@ -11374,20 +11403,6 @@ func_mode_link ()
 	      func_append newdlprefiles " $abs"
 	    done
 	    dlprefiles=$newdlprefiles
-	  fi
-
-	  # Forward old library dependencies only when no shared
-	  # library is being built. When building the shared library,
-	  # the linker uses $deplibs to link the archives into it, but
-	  # then we don't want to add it as transitive dependency.
-	  if test -z "$library_names"; then
-	    for lib in $old_deplibs; do
-	      case $lib in
-		[\\/]* | [A-Za-z]:[\\/]*) abs=$lib ;;
-		*) abs=`pwd`"/$lib" ;;
-	      esac
-	      func_append dependency_libs " $abs"
-	    done
 	  fi
 	  $RM $output
 	  # place dlname in correct position for cygwin
